@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 4 Skills 1 - Reading & Speaking (Tiếng Anh 9 Global Success)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 55%, #bbf7d0 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-size: 16px;
+        }
+
+        button, input, select, textarea, p, span, div, label, td, th {
+            font-size: 16px;
+        }
+
+        h1 {
+            font-size: 20px;
+            line-height: 1.3;
+        }
+
+        h2 {
+            font-size: 19px;
+            line-height: 1.35;
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fall linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10px) translateX(0); }
+            100% { transform: translateY(105vh) translateX(28px); }
+        }
+
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .card-shadow {
+            box-shadow: 0 12px 28px -5px rgba(22, 101, 52, 0.16), 0 6px 12px -6px rgba(22, 101, 52, 0.1);
+        }
+
+        .drag-chip {
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+        }
+
+        .drag-chip:active {
+            cursor: grabbing;
+            transform: scale(0.98);
+        }
+
+        .drag-chip.dragging {
+            opacity: 0.45;
+        }
+
+        .drop-zone {
+            min-height: 44px;
+            border: 2px dashed #059669;
+            background-color: #ecfdf5;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 14px;
+            font-weight: 700;
+            color: #065f46;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .drop-zone:hover, .drop-zone.drag-over {
+            background-color: #fef3c7;
+            border-color: #d97706;
+            transform: scale(1.01);
+        }
+
+        .drop-zone.ready-target {
+            border-color: #d97706;
+            background-color: #fffbeb;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.3);
+        }
+
+        .drop-zone.correct {
+            border: 2px solid #059669;
+            background-color: #d1fae5;
+            color: #064e3b;
+        }
+
+        .drop-zone.incorrect {
+            border: 2px solid #dc2626;
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Flashcard 3D flip */
+        .flashcard-inner {
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flashcard-flipped {
+            transform: rotateY(180deg);
+        }
+        .flashcard-face {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between text-gray-800 relative selection:bg-emerald-200">
+
+    <canvas id="fireworks-canvas"></canvas>
+    <div id="snow-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Header Navigation -->
+    <header class="w-full bg-emerald-800 text-white py-3 px-5 shadow-lg z-10 flex flex-wrap justify-between items-center sticky top-0 backdrop-blur-md bg-opacity-95 border-b border-emerald-600">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center shadow-inner text-xl">
+                🐟
+            </div>
+            <div>
+                <h1 class="font-extrabold tracking-tight text-white">Unit 4: Remembering the Past — SKILLS 1</h1>
+                <p class="text-emerald-200 text-xs sm:text-sm font-medium">Reading & Speaking (Trang 45 & 46) • Tiếng Anh 9 Global Success</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3 mt-2 sm:mt-0">
+            <div id="progress-badge" class="bg-emerald-950/80 border border-emerald-500 px-3.5 py-1 rounded-full font-semibold text-emerald-200 text-sm">
+                Tab 1: 12 Từ mới
+            </div>
+            <div class="bg-amber-400 text-emerald-950 font-extrabold px-3.5 py-1 rounded-full shadow flex items-center space-x-1">
+                <span>⭐ Điểm:</span>
+                <span id="score-display">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-5 z-10">
+        <div class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl p-5 sm:p-7 card-shadow border border-emerald-200 space-y-5">
+
+            <!-- 5-Tab Navigation Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 bg-emerald-100/90 p-2 rounded-2xl border border-emerald-300">
+                <button id="tab-btn-1" onclick="switchTab(1)" class="py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-emerald-700 text-white shadow">
+                    📚 1. Từ Mới & IPA
+                </button>
+                <button id="tab-btn-2" onclick="switchTab(2)" class="py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-white text-emerald-900 hover:bg-emerald-50 border border-emerald-200">
+                    📖 2. Bài 1 & 2: Đọc hiểu
+                </button>
+                <button id="tab-btn-3" onclick="switchTab(3)" class="py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-white text-emerald-900 hover:bg-emerald-50 border border-emerald-200">
+                    ✅ 3. Bài 3: True / False
+                </button>
+                <button id="tab-btn-4" onclick="switchTab(4)" class="py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-white text-emerald-900 hover:bg-emerald-50 border border-emerald-200">
+                    🔗 4. Bài 4: Nối A - B
+                </button>
+                <button id="tab-btn-5" onclick="switchTab(5)" class="py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-white text-emerald-900 hover:bg-emerald-50 border border-emerald-200 col-span-2 sm:col-span-1">
+                    🍜 5. Bài 5: Món ăn VN
+                </button>
+            </div>
+
+            <!-- ==================== TAB 1: TỪ MỚI (NEW WORDS & PRONUNCIATION) ==================== -->
+            <section id="tab-section-1" class="space-y-5">
+                <div class="text-center border-b border-emerald-100 pb-3 space-y-1">
+                    <span class="font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full text-sm">Vocabulary • Skills 1</span>
+                    <h2 class="font-extrabold text-emerald-950 mt-1">Từ vựng trọng tâm bài đọc & luyện nói (Phiên âm IPA, Nghe & Giải thích)</h2>
+                    <p class="text-emerald-700 text-sm">Bấm thẻ Flashcard để lật xem nghĩa, hoặc chọn chế độ Danh sách đầy đủ bên dưới để nghe phát âm chậm/chuẩn</p>
+                </div>
+
+                <!-- Interactive Flashcard Viewer -->
+                <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span id="fc-counter" class="font-extrabold text-emerald-900 bg-white px-3.5 py-1 rounded-xl border border-emerald-200 shadow-sm">
+                            Thẻ 1 / 12
+                        </span>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="speakCurrentFlashcard(0.92)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1 rounded-xl shadow cursor-pointer">
+                                🔊 Nghe chuẩn
+                            </button>
+                            <button type="button" onclick="speakCurrentFlashcard(0.6)" class="bg-amber-300 hover:bg-amber-400 text-emerald-950 font-bold px-3.5 py-1 rounded-xl shadow cursor-pointer">
+                                🐢 Nghe chậm
+                            </button>
+                            <button type="button" onclick="markFlashcardLearned()" class="bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold px-3.5 py-1 rounded-xl shadow-sm cursor-pointer">
+                                ✅ Đánh dấu đã thuộc
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card Box -->
+                    <div onclick="flipFlashcard()" class="cursor-pointer perspective-1000">
+                        <div id="flashcard-box" class="bg-white rounded-2xl border-2 border-emerald-300 p-5 sm:p-6 shadow-md transition-all hover:border-emerald-500 min-h-[210px] flex flex-col justify-center">
+                            <!-- Content dynamically injected -->
+                        </div>
+                    </div>
+
+                    <!-- Navigation buttons -->
+                    <div class="flex justify-between items-center pt-1">
+                        <button type="button" onclick="prevFlashcard()" class="bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 font-bold py-2 px-5 rounded-xl shadow-sm cursor-pointer">
+                            ⬅️ Thẻ trước
+                        </button>
+                        <button type="button" onclick="flipFlashcard()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-6 rounded-xl shadow cursor-pointer">
+                            🔄 Lật thẻ (Anh / Việt)
+                        </button>
+                        <button type="button" onclick="nextFlashcard()" class="bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 font-bold py-2 px-5 rounded-xl shadow-sm cursor-pointer">
+                            Thẻ tiếp ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Full Vocabulary Reference List -->
+                <div class="space-y-3">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <h3 class="font-extrabold text-emerald-950">📋 Bảng tra cứu 12 từ mới kèm giải thích chi tiết & ví dụ trong bài:</h3>
+                        <button type="button" onclick="speakAllVocab()" class="bg-amber-300 hover:bg-amber-400 text-emerald-950 font-bold px-3.5 py-1.5 rounded-xl shadow-sm cursor-pointer">
+                            🔊 Nghe đọc lần lượt 12 từ
+                        </button>
+                    </div>
+                    <div id="vocab-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: BÀI 1 & 2 - ĐỌC HIỂU & TỪ GẠCH CHÂN ==================== -->
+            <section id="tab-section-2" class="hidden space-y-5">
+                <div class="text-center border-b border-emerald-100 pb-3 space-y-1">
+                    <span class="font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full text-sm">Reading • Exercises 1 & 2 (Page 45-46)</span>
+                    <h2 class="font-extrabold text-emerald-950 mt-1">Đọc bài khóa về ẩm thực Anh (Fish and chips) & tìm nghĩa từ gạch chân</h2>
+                </div>
+
+                <!-- Exercise 1: Discussion Prompt -->
+                <div class="bg-emerald-50/90 border border-emerald-300 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="font-extrabold text-emerald-950">1️⃣ Work in groups. Discuss: “What do you know about England?”</span>
+                        <button type="button" onclick="toggleEx1Ideas()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-3.5 py-1 rounded-xl shadow-sm cursor-pointer">
+                            💡 Xem gợi ý trả lời
+                        </button>
+                    </div>
+                    <div id="ex1-ideas-box" class="hidden bg-white rounded-xl border border-emerald-200 p-3.5 space-y-2">
+                        <p class="text-gray-800"><b>Gợi ý ý tưởng thảo luận bằng tiếng Anh (bấm 🔊 để nghe):</b></p>
+                        <ul class="space-y-1.5 text-gray-800">
+                            <li class="flex items-start justify-between gap-2 bg-emerald-50/70 p-2 rounded-lg">
+                                <span>• <b>Location & Capital:</b> England is part of the United Kingdom, and its capital city is London. <i>(Nước Anh thuộc Vương quốc Anh, thủ đô là London.)</i></span>
+                                <button type="button" onclick="speakText('England is part of the United Kingdom, and its capital city is London.')" class="bg-amber-200 hover:bg-amber-300 px-2.5 py-0.5 rounded-lg shrink-0 cursor-pointer">🔊</button>
+                            </li>
+                            <li class="flex items-start justify-between gap-2 bg-emerald-50/70 p-2 rounded-lg">
+                                <span>• <b>Famous Landmarks:</b> It is famous for Big Ben, Windsor Castle, Stonehenge, and the River Thames. <i>(Nổi tiếng với tháp Big Ben, lâu đài Windsor, bãi đá cổ Stonehenge và sông Thames.)</i></span>
+                                <button type="button" onclick="speakText('It is famous for Big Ben, Windsor Castle, Stonehenge, and the River Thames.')" class="bg-amber-200 hover:bg-amber-300 px-2.5 py-0.5 rounded-lg shrink-0 cursor-pointer">🔊</button>
+                            </li>
+                            <li class="flex items-start justify-between gap-2 bg-emerald-50/70 p-2 rounded-lg">
+                                <span>• <b>Traditional Dish & Culture:</b> England is well-known for afternoon tea, football, and its national dish “fish and chips”. <i>(Nổi tiếng với trà chiều, bóng đá và món ăn quốc dân cá tẩm bột chiên kèm khoai tây chiên.)</i></span>
+                                <button type="button" onclick="speakText('England is well-known for afternoon tea, football, and its national dish fish and chips.')" class="bg-amber-200 hover:bg-amber-300 px-2.5 py-0.5 rounded-lg shrink-0 cursor-pointer">🔊</button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Reading Passage Card -->
+                <div class="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-amber-200 pb-2.5">
+                        <span class="font-extrabold text-emerald-950">📄 Reading Text: English Cuisine & Fish and Chips</span>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="speakReadingPassage()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1 rounded-xl shadow cursor-pointer">
+                                🔊 Nghe toàn bài
+                            </button>
+                            <button type="button" onclick="stopSpeech()" class="bg-white hover:bg-gray-100 text-gray-800 border border-gray-300 font-bold px-3 py-1 rounded-xl cursor-pointer">
+                                ⏹️ Dừng
+                            </button>
+                            <button type="button" onclick="togglePassageTranslation()" class="bg-amber-300 hover:bg-amber-400 text-emerald-950 font-bold px-3.5 py-1 rounded-xl shadow-sm cursor-pointer">
+                                🇻🇳 Dịch tiếng Việt
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-gray-900 leading-relaxed">
+                        <p>
+                            England's traditions have been around for hundreds, even thousands of years. English cuisine is among the
+                            <span onclick="speakText('deep-rooted')" class="underline decoration-2 decoration-emerald-600 font-extrabold text-emerald-900 bg-emerald-100 px-1.5 rounded cursor-pointer" title="Bấm để nghe">deep-rooted</span>
+                            traditions that English people are proud to keep alive.
+                        </p>
+                        <p>
+                            Typical English cuisine has developed over many centuries, and people say that fish and chips is the most English dish of all. It is believed that fish and chips
+                            <span onclick="speakText('appeared')" class="underline decoration-2 decoration-emerald-600 font-extrabold text-emerald-900 bg-emerald-100 px-1.5 rounded cursor-pointer" title="Bấm để nghe">appeared</span>
+                            in England in the 19th century. The earliest fish and chip shop opened in London during the 1860s. Since then people have considered fish and chips to be England's national dish, and it is now a common takeaway in the United Kingdom.
+                        </p>
+                        <p>
+                            The
+                            <span onclick="speakText('basic')" class="underline decoration-2 decoration-emerald-600 font-extrabold text-emerald-900 bg-emerald-100 px-1.5 rounded cursor-pointer" title="Bấm để nghe">basic</span>
+                            ingredients of the dish are fried fish served with chips. People in different places may add peas, vinegar, lemon, or ketchup. Fish and chips is served hot as the main dish in England. Although there is oil and carbohydrates in fish and chips, it is healthier than other takeaway dishes.
+                        </p>
+                        <p>
+                            Now there are fish and chip shops in many countries, and it is becoming more and more popular in other countries too. Preserving and promoting fish and chips is the way English people keep themselves
+                            <span onclick="speakText('associated')" class="underline decoration-2 decoration-emerald-600 font-extrabold text-emerald-900 bg-emerald-100 px-1.5 rounded cursor-pointer" title="Bấm để nghe">associated</span>
+                            with the past.
+                        </p>
+                    </div>
+
+                    <!-- Vietnamese Translation Box -->
+                    <div id="passage-vi-box" class="hidden bg-white border border-emerald-300 rounded-xl p-4 space-y-2 text-emerald-950">
+                        <p class="font-extrabold text-emerald-800">🇻🇳 Bản dịch tiếng Việt bài đọc:</p>
+                        <p>Các truyền thống của nước Anh đã tồn tại hàng trăm, thậm chí hàng nghìn năm. Ẩm thực Anh nằm trong số những truyền thống <b>lâu đời, ăn sâu bén rễ</b> mà người Anh tự hào gìn giữ.</p>
+                        <p>Ẩm thực đặc trưng của Anh đã phát triển qua nhiều thế kỷ, và người ta nói rằng cá tẩm bột chiên kèm khoai tây chiên (fish and chips) là món ăn mang đậm chất Anh nhất. Người ta tin rằng món fish and chips <b>xuất hiện</b> ở Anh vào thế kỷ 19. Cửa hàng bán fish and chips đầu tiên mở tại London vào những năm 1860. Kể từ đó, người dân coi fish and chips là món ăn quốc dân của Anh và ngày nay nó là một món ăn mang về phổ biến ở Vương quốc Anh.</p>
+                        <p>Các nguyên liệu <b>cơ bản</b> của món ăn này là cá chiên ăn kèm với khoai tây chiên. Người dân ở những vùng khác nhau có thể thêm đậu Hà Lan, giấm, chanh hoặc tương cà. Fish and chips được phục vụ nóng như món chính ở Anh. Mặc dù có dầu mỡ và tinh bột trong món fish and chips, nhưng nó vẫn lành mạnh hơn các món ăn mang về khác.</p>
+                        <p>Ngày nay có rất nhiều cửa hàng bán fish and chips ở nhiều quốc gia và món ăn này cũng ngày càng trở nên phổ biến ở các nước khác. Bảo tồn và quảng bá món fish and chips là cách người Anh giữ cho mình luôn <b>gắn kết</b> với quá khứ.</p>
+                    </div>
+                </div>
+
+                <!-- Exercise 2: Match underlined words with definitions -->
+                <div class="bg-emerald-50/90 border-2 border-emerald-300 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="font-extrabold text-emerald-950">2️⃣ Read the text and write (or drag) the underlined words in the box:</span>
+                        <span id="t2-hint-bar" class="text-amber-900 font-bold bg-amber-100 px-3 py-1 rounded-xl border border-amber-300 text-sm">
+                            💡 Kéo thả hoặc bấm chọn từ gạch chân rồi chạm vào ô tương ứng
+                        </span>
+                    </div>
+
+                    <!-- Word Bank -->
+                    <div id="t2-word-bank" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+                    <!-- Table -->
+                    <div class="overflow-hidden rounded-2xl border border-emerald-300 bg-white">
+                        <div class="grid grid-cols-12 bg-emerald-700 text-white font-bold py-2.5 px-4">
+                            <div class="col-span-7">Meaning / Explanation (Nghĩa / Giải thích)</div>
+                            <div class="col-span-5 text-center">Word (Từ gạch chân)</div>
+                        </div>
+                        <div id="t2-table-rows" class="divide-y divide-emerald-100"></div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex flex-wrap justify-between items-center gap-3 pt-2">
+                        <button type="button" onclick="resetTab2()" class="bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 font-bold py-2 px-5 rounded-xl shadow-sm cursor-pointer">
+                            🔄 Làm lại Bài 2
+                        </button>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" onclick="checkTab2()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-xl shadow cursor-pointer">
+                                Kiểm Tra & Giải Thích ✓
+                            </button>
+                            <button type="button" onclick="switchTab(3)" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold py-2 px-5 rounded-xl shadow cursor-pointer">
+                                Sang Bài 3 ➔
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Explanation Panel -->
+                    <div id="t2-explanation-panel" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                        <div id="t2-result-banner" class="font-extrabold text-center p-2.5 rounded-xl"></div>
+                        <div id="t2-explanations-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: BÀI 3 - TRUE OR FALSE ==================== -->
+            <section id="tab-section-3" class="hidden space-y-5">
+                <div class="text-center border-b border-emerald-100 pb-3 space-y-1">
+                    <span class="font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full text-sm">Reading • Exercise 3 (Page 46)</span>
+                    <h2 class="font-extrabold text-emerald-950 mt-1">Read the text again and tick (✓) T (True) or F (False) for each sentence</h2>
+                    <p class="text-emerald-700 text-sm">Chọn T (Đúng) hoặc F (Sai) cho 6 câu sau — hệ thống sẽ trích dẫn dẫn chứng chính xác trong bài đọc!</p>
+                </div>
+
+                <div class="overflow-hidden rounded-2xl border-2 border-emerald-300 bg-white shadow-sm">
+                    <div class="grid grid-cols-12 bg-emerald-700 text-white font-bold py-3 px-4 items-center">
+                        <div class="col-span-8 sm:col-span-9">Statements (Nhận định)</div>
+                        <div class="col-span-2 sm:col-span-1.5 text-center">T</div>
+                        <div class="col-span-2 sm:col-span-1.5 text-center">F</div>
+                    </div>
+                    <div id="t3-tf-rows" class="divide-y divide-emerald-100"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t border-emerald-100">
+                    <button type="button" onclick="resetTab3()" class="bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 font-bold py-2 px-5 rounded-xl shadow-sm cursor-pointer">
+                        🔄 Làm lại Bài 3
+                    </button>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button type="button" onclick="checkTab3()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-xl shadow cursor-pointer">
+                            Chấm Điểm & Xem Dẫn Chứng ✓
+                        </button>
+                        <button type="button" onclick="switchTab(4)" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold py-2 px-5 rounded-xl shadow cursor-pointer">
+                            Sang Bài 4 ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Explanation Panel -->
+                <div id="t3-explanation-panel" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div id="t3-result-banner" class="font-extrabold text-center p-2.5 rounded-xl"></div>
+                    <div id="t3-explanations-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 4: BÀI 4 - SPEAKING (NỐI CỘT A VỚI CỘT B) ==================== -->
+            <section id="tab-section-4" class="hidden space-y-5">
+                <div class="text-center border-b border-emerald-100 pb-3 space-y-1">
+                    <span class="font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full text-sm">Speaking • Exercise 4 (Page 46)</span>
+                    <h2 class="font-extrabold text-emerald-950 mt-1">Work in pairs. Match 1 – 5 in column A with a – e in column B</h2>
+                    <p class="text-emerald-700 text-sm">Kéo thả hoặc bấm chọn các mục ở Cột B (a – e) để nối đúng thông tin về món <b>Bánh chưng</b> ở Cột A (1 – 5)</p>
+                </div>
+
+                <!-- Column B Bank -->
+                <div class="bg-emerald-50/90 border border-emerald-300 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="font-extrabold text-emerald-950">📦 Cột B (Thông tin chi tiết a – e):</span>
+                        <span id="t4-hint-bar" class="text-amber-900 font-bold bg-amber-100 px-3 py-1 rounded-xl border border-amber-300 text-sm">
+                            💡 Kéo thả thẻ B hoặc bấm chọn thẻ B rồi chạm vào ô bên cạnh mục A
+                        </span>
+                    </div>
+                    <div id="t4-bank-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <!-- Matching Table A - B -->
+                <div class="overflow-hidden rounded-2xl border-2 border-emerald-300 bg-white shadow-sm">
+                    <div class="grid grid-cols-12 bg-emerald-700 text-white font-bold py-2.5 px-4">
+                        <div class="col-span-5">Column A (Hạng mục)</div>
+                        <div class="col-span-7 text-center">Column B (Nội dung tương ứng)</div>
+                    </div>
+                    <div id="t4-rows-list" class="divide-y divide-emerald-100"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t border-emerald-100">
+                    <button type="button" onclick="resetTab4()" class="bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 font-bold py-2 px-5 rounded-xl shadow-sm cursor-pointer">
+                        🔄 Làm lại Bài 4
+                    </button>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button type="button" onclick="checkTab4()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-xl shadow cursor-pointer">
+                            Kiểm Tra & Giải Thích ✓
+                        </button>
+                        <button type="button" onclick="switchTab(5)" class="bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold py-2 px-5 rounded-xl shadow cursor-pointer">
+                            Sang Bài 5 ➔
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Explanation Panel -->
+                <div id="t4-explanation-panel" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div id="t4-result-banner" class="font-extrabold text-center p-2.5 rounded-xl"></div>
+                    <div id="t4-explanations-list" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 5: BÀI 5 - MÓN ĂN VIỆT NAM & THUYẾT TRÌNH ==================== -->
+            <section id="tab-section-5" class="hidden space-y-6">
+                <div class="text-center border-b border-emerald-100 pb-3 space-y-1">
+                    <span class="font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-3 py-0.5 rounded-full text-sm">Speaking • Exercise 5 (Page 46)</span>
+                    <h2 class="font-extrabold text-emerald-950 mt-1">Match Vietnamese dishes with their English names & Give a short talk</h2>
+                </div>
+
+                <!-- PART A: Match 5 Vietnamese dishes -->
+                <div class="bg-emerald-50/90 border-2 border-emerald-300 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <h3 class="font-extrabold text-emerald-950">🍽️ Phần A: Nối 5 tên món ăn tiếng Anh (1 – 5) với 5 hình minh họa (a – e)</h3>
+                        <span id="t5-hint-bar" class="text-amber-900 font-bold bg-amber-100 px-3 py-1 rounded-xl border border-amber-300 text-sm">
+                            💡 Kéo thả tên món ăn hoặc bấm chọn rồi chạm vào thẻ món ăn
+                        </span>
+                    </div>
+
+                    <!-- Bank of 5 English dish names -->
+                    <div id="t5-dish-bank" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+
+                    <!-- 5 Illustrated Dish Cards (a - e) -->
+                    <div id="t5-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+                    <!-- Actions for Part A -->
+                    <div class="flex flex-wrap justify-between items-center gap-3 pt-2">
+                        <button type="button" onclick="resetTab5()" class="bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-300 font-bold py-2 px-5 rounded-xl shadow-sm cursor-pointer">
+                            🔄 Làm lại Phần A
+                        </button>
+                        <button type="button" onclick="checkTab5()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-xl shadow cursor-pointer">
+                            Kiểm Tra Nối Món Ăn ✓
+                        </button>
+                    </div>
+
+                    <!-- Explanation Panel Part A -->
+                    <div id="t5-explanation-panel" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-3">
+                        <div id="t5-result-banner" class="font-extrabold text-center p-2.5 rounded-xl"></div>
+                        <div id="t5-explanations-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- PART B: Speaking Talk Builder -->
+                <div class="bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="space-y-1">
+                        <h3 class="font-extrabold text-emerald-950">🎤 Phần B: Choose a typical traditional Vietnamese dish and talk about it</h3>
+                        <p class="text-gray-700 text-sm">
+                            Bài nói cần đủ 4 ý gợi ý trong sách: <b>(1) the name of the dish</b> • <b>(2) the basic ingredients</b> • <b>(3) when / on what occasion it is eaten</b> • <b>(4) whether you like it or not</b>.
+                        </p>
+                    </div>
+
+                    <!-- Dish Selector Pills -->
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="talk-btn-0" onclick="selectTalkSample(0)" class="py-2 px-4 rounded-xl font-bold bg-emerald-700 text-white shadow cursor-pointer">
+                            🟩 Bánh chưng (Square sticky rice cake)
+                        </button>
+                        <button type="button" id="talk-btn-1" onclick="selectTalkSample(1)" class="py-2 px-4 rounded-xl font-bold bg-white text-emerald-900 border border-emerald-300 hover:bg-emerald-50 cursor-pointer">
+                            🍜 Phở bò (Beef noodle soup)
+                        </button>
+                        <button type="button" id="talk-btn-2" onclick="selectTalkSample(2)" class="py-2 px-4 rounded-xl font-bold bg-white text-emerald-900 border border-emerald-300 hover:bg-emerald-50 cursor-pointer">
+                            🥞 Bánh xèo (Vietnamese sizzling pancake)
+                        </button>
+                    </div>
+
+                    <!-- Sample Talk Display Box -->
+                    <div id="talk-sample-container" class="bg-white rounded-2xl border border-emerald-300 p-4 sm:p-5 space-y-3 shadow-sm"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full text-center py-3 text-emerald-900 bg-emerald-100/80 font-semibold z-10 border-t border-emerald-200 text-sm">
+        Tiếng Anh 9 Global Success • Unit 4: Remembering the Past (Skills 1 - Trang 45 & 46) ❄️🐟
+    </footer>
+
+    <script>
+        /* ==================== DỮ LIỆU TAB 1: 12 TỪ MỚI SKILLS 1 ==================== */
+        const vocabData = [
+            {
+                id: 1,
+                word: "deep-rooted",
+                pos: "(adj)",
+                ipa: "/ˌdiːp ˈruːtɪd/",
+                vi: "lâu đời, ăn sâu bén rễ",
+                explanation: "Tính từ ghép chỉ những phong tục, truyền thống hoặc niềm tin đã tồn tại rất lâu và khó thay đổi.",
+                exampleEn: "English cuisine is among the deep-rooted traditions that English people are proud to keep alive.",
+                exampleVi: "Ẩm thực Anh nằm trong số những truyền thống lâu đời mà người Anh tự hào gìn giữ."
+            },
+            {
+                id: 2,
+                word: "appeared",
+                pos: "(v - past)",
+                ipa: "/əˈpɪəd/",
+                vi: "xuất hiện, ra đời",
+                explanation: "Quá khứ đơn của động từ 'appear' — bắt đầu được nhìn thấy hoặc xuất hiện lần đầu.",
+                exampleEn: "It is believed that fish and chips appeared in England in the 19th century.",
+                exampleVi: "Người ta tin rằng món fish and chips xuất hiện ở Anh vào thế kỷ 19."
+            },
+            {
+                id: 3,
+                word: "basic",
+                pos: "(adj)",
+                ipa: "/ˈbeɪsɪk/",
+                vi: "cơ bản, thiết yếu",
+                explanation: "Chỉ những thành phần chính, cần thiết và quan trọng nhất tạo nên một sự vật hay món ăn.",
+                exampleEn: "The basic ingredients of the dish are fried fish served with chips.",
+                exampleVi: "Các nguyên liệu cơ bản của món ăn này là cá chiên ăn kèm khoai tây chiên."
+            },
+            {
+                id: 4,
+                word: "associated",
+                pos: "(adj / V-ed)",
+                ipa: "/əˈsəʊʃieɪtɪd/",
+                vi: "được liên kết, gắn liền với",
+                explanation: "Thường đi với giới từ 'with' (associated with): có mối liên hệ chặt chẽ, gắn kết với ai hoặc điều gì.",
+                exampleEn: "Preserving and promoting fish and chips is the way English people keep themselves associated with the past.",
+                exampleVi: "Bảo tồn và quảng bá món fish and chips là cách người Anh giữ cho mình luôn gắn kết với quá khứ."
+            },
+            {
+                id: 5,
+                word: "cuisine",
+                pos: "(n)",
+                ipa: "/kwɪˈziːn/",
+                vi: "ẩm thực, phong cách nấu nướng",
+                explanation: "Danh từ chỉ nền ẩm thực hoặc phong cách chế biến món ăn đặc trưng của một quốc gia hay vùng miền (vd: English cuisine, Vietnamese cuisine).",
+                exampleEn: "Typical English cuisine has developed over many centuries.",
+                exampleVi: "Ẩm thực đặc trưng của Anh đã phát triển qua nhiều thế kỷ."
+            },
+            {
+                id: 6,
+                word: "takeaway",
+                pos: "(n)",
+                ipa: "/ˈteɪkəweɪ/",
+                vi: "đồ ăn mua mang về",
+                explanation: "Danh từ chỉ món ăn được nấu sẵn tại cửa hàng/nhà hàng để khách mua mang về nhà hoặc nơi khác thưởng thức.",
+                exampleEn: "It is now a common takeaway in the United Kingdom.",
+                exampleVi: "Ngày nay nó là một món ăn mang về phổ biến ở Vương quốc Anh."
+            },
+            {
+                id: 7,
+                word: "ingredients",
+                pos: "(n - plural)",
+                ipa: "/ɪnˈɡriːdiənts/",
+                vi: "các nguyên liệu, thành phần nấu ăn",
+                explanation: "Danh từ số nhiều chỉ các loại thực phẩm dùng để chế biến nên một món ăn.",
+                exampleEn: "The basic ingredients of the dish are fried fish served with chips.",
+                exampleVi: "Các nguyên liệu cơ bản của món ăn này là cá chiên ăn kèm khoai tây chiên."
+            },
+            {
+                id: 8,
+                word: "carbohydrates",
+                pos: "(n - plural)",
+                ipa: "/ˌkɑːbəʊˈhaɪdreɪts/",
+                vi: "chất bột đường, tinh bột",
+                explanation: "Chất dinh dưỡng cung cấp năng lượng có nhiều trong khoai tây, cơm, bánh mì...",
+                exampleEn: "Although there is oil and carbohydrates in fish and chips, it is healthier than other takeaway dishes.",
+                exampleVi: "Mặc dù có dầu mỡ và tinh bột trong fish and chips, nó vẫn lành mạnh hơn các món mang về khác."
+            },
+            {
+                id: 9,
+                word: "glutinous rice",
+                pos: "(n phrase)",
+                ipa: "/ˈɡluːtɪnəs raɪs/",
+                vi: "gạo nếp",
+                explanation: "Loại gạo dẻo khi nấu chín (còn gọi là sticky rice), là nguyên liệu chính làm bánh chưng và xôi ngũ sắc.",
+                exampleEn: "The basic ingredients of banh chung are glutinous rice, green beans, and pork.",
+                exampleVi: "Các nguyên liệu cơ bản của bánh chưng là gạo nếp, đậu xanh và thịt lợn."
+            },
+            {
+                id: 10,
+                word: "originated",
+                pos: "(v - past)",
+                ipa: "/əˈrɪdʒɪneɪtɪd/",
+                vi: "bắt nguồn từ, có nguồn gốc từ",
+                explanation: "Động từ 'originate in/from' dùng để nói về nguồn gốc ra đời của một món ăn hay phong tục truyền thống.",
+                exampleEn: "Banh chung originated in the 6th Hung King's time.",
+                exampleVi: "Bánh chưng có nguồn gốc từ thời Vua Hùng thứ 6."
+            },
+            {
+                id: 11,
+                word: "vinegar",
+                pos: "(n)",
+                ipa: "/ˈvɪnɪɡər/",
+                vi: "giấm ăn",
+                explanation: "Gia vị lỏng có vị chua dùng để nêm nếm hoặc rưới lên món cá chiên khoai tây (fish and chips).",
+                exampleEn: "People in different places may add peas, vinegar, lemon, or ketchup.",
+                exampleVi: "Người dân ở các vùng khác nhau có thể thêm đậu Hà Lan, giấm, chanh hoặc tương cà."
+            },
+            {
+                id: 12,
+                word: "ketchup",
+                pos: "(n)",
+                ipa: "/ˈketʃʌp/",
+                vi: "tương cà chua",
+                explanation: "Nước sốt đặc làm từ cà chua chín, giấm, đường và gia vị, thường ăn kèm khoai tây chiên.",
+                exampleEn: "Children often eat fish and chips with ketchup.",
+                exampleVi: "Trẻ em thường ăn cá tẩm bột chiên và khoai tây chiên cùng tương cà."
+            }
+        ];
+
+        /* ==================== DỮ LIỆU TAB 2: BÀI 2 (TÌM TỪ GẠCH CHÂN) ==================== */
+        const t2Items = [
+            {
+                id: 1,
+                meaning: "linked or connected",
+                meaningVi: "được liên kết hoặc kết nối với nhau",
+                answer: "associated",
+                ipa: "/əˈsəʊʃieɪtɪd/",
+                explanation: "Trong đoạn cuối: <i>“keep themselves <b>associated</b> with the past”</i> (giữ bản thân gắn kết/liên kết với quá khứ) ➔ đồng nghĩa với <b>linked or connected</b>."
+            },
+            {
+                id: 2,
+                meaning: "difficult to change or destroy",
+                meaningVi: "khó thay đổi hoặc phá bỏ (ăn sâu bén rễ)",
+                answer: "deep-rooted",
+                ipa: "/ˌdiːp ˈruːtɪd/",
+                explanation: "Trong đoạn 1: <i>“among the <b>deep-rooted</b> traditions”</i> (những truyền thống lâu đời, ăn sâu bén rễ) ➔ đồng nghĩa với <b>difficult to change or destroy</b>."
+            },
+            {
+                id: 3,
+                meaning: "started to be seen",
+                meaningVi: "bắt đầu được nhìn thấy / xuất hiện",
+                answer: "appeared",
+                ipa: "/əˈpɪəd/",
+                explanation: "Trong đoạn 2: <i>“fish and chips <b>appeared</b> in England in the 19th century”</i> (xuất hiện ở Anh vào thế kỷ 19) ➔ đồng nghĩa với <b>started to be seen</b>."
+            },
+            {
+                id: 4,
+                meaning: "necessary and important",
+                meaningVi: "cần thiết và quan trọng (cơ bản)",
+                answer: "basic",
+                ipa: "/ˈbeɪsɪk/",
+                explanation: "Trong đoạn 3: <i>“The <b>basic</b> ingredients of the dish are fried fish served with chips”</i> (các nguyên liệu cơ bản/thiết yếu) ➔ đồng nghĩa với <b>necessary and important</b>."
+            }
+        ];
+
+        /* ==================== DỮ LIỆU TAB 3: BÀI 3 (TRUE / FALSE) ==================== */
+        const t3Statements = [
+            {
+                id: 1,
+                text: "English people take great pride in their traditions.",
+                vi: "Người Anh rất tự hào về các truyền thống của họ.",
+                answer: "T",
+                evidence: "“English cuisine is among the deep-rooted traditions that English people are proud to keep alive.” (Đoạn 1)",
+                explanation: "<b>Chọn T (True):</b> Cụm từ <i>“take great pride in”</i> đồng nghĩa với <i>“are proud to”</i> trong câu cuối đoạn 1."
+            },
+            {
+                id: 2,
+                text: "Fish and chips has been around for hundreds of years.",
+                vi: "Món fish and chips đã tồn tại hàng trăm năm nay.",
+                answer: "F",
+                evidence: "“It is believed that fish and chips appeared in England in the 19th century. The earliest fish and chip shop opened in London during the 1860s.” (Đoạn 2)",
+                explanation: "<b>Chọn F (False):</b> Truyền thống nước Anh nói chung mới có hàng trăm, hàng nghìn năm, còn riêng món <b>fish and chips</b> mới xuất hiện vào thế kỷ 19 (những năm 1860 — khoảng hơn 160 năm, chưa tới hàng trăm năm)."
+            },
+            {
+                id: 3,
+                text: "The earliest fish and chip shop opened in London in 1860.",
+                vi: "Cửa hàng bán fish and chips đầu tiên mở ở London đúng vào năm 1860.",
+                answer: "F",
+                evidence: "“The earliest fish and chip shop opened in London during the 1860s.” (Đoạn 2)",
+                explanation: "<b>Chọn F (False):</b> Bài đọc ghi là <b>during the 1860s</b> (trong suốt thập niên 1860, tức từ 1860–1869), chứ không khẳng định chính xác vào năm 1860."
+            },
+            {
+                id: 4,
+                text: "Peas, vinegar, lemon, or ketchup are necessary for fish and chips.",
+                vi: "Đậu Hà Lan, giấm, chanh hoặc tương cà là những thứ bắt buộc phải có cho món fish and chips.",
+                answer: "F",
+                evidence: "“The basic ingredients of the dish are fried fish served with chips. People in different places may add peas, vinegar, lemon, or ketchup.” (Đoạn 3)",
+                explanation: "<b>Chọn F (False):</b> Nguyên liệu cơ bản cần thiết chỉ là cá chiên và khoai tây chiên; người ta <b>có thể thêm (may add)</b> đậu Hà Lan, giấm, chanh hoặc tương cà tùy nơi chứ không bắt buộc."
+            },
+            {
+                id: 5,
+                text: "Fish and chips is not healthy as it has a lot of oil.",
+                vi: "Fish and chips không tốt cho sức khỏe vì có nhiều dầu mỡ.",
+                answer: "F",
+                evidence: "“Although there is oil and carbohydrates in fish and chips, it is healthier than other takeaway dishes.” (Đoạn 3)",
+                explanation: "<b>Chọn F (False):</b> Câu cuối đoạn 3 khẳng định tuy có dầu mỡ và tinh bột nhưng món này vẫn <b>lành mạnh hơn các món ăn mang về khác (healthier than other takeaway dishes)</b>."
+            },
+            {
+                id: 6,
+                text: "Fish and chips is sold in many countries now.",
+                vi: "Ngày nay món fish and chips được bán ở nhiều quốc gia.",
+                answer: "T",
+                evidence: "“Now there are fish and chip shops in many countries, and it is becoming more and more popular in other countries too.” (Đoạn 4)",
+                explanation: "<b>Chọn T (True):</b> Câu đầu đoạn 4 nêu rõ hiện nay có rất nhiều cửa hàng bán fish and chips ở nhiều quốc gia trên thế giới."
+            }
+        ];
+
+        /* ==================== DỮ LIỆU TAB 4: BÀI 4 (NỐI CỘT A - B) ==================== */
+        const t4ColumnA = [
+            {
+                id: 1,
+                labelA: "1. name of the dish",
+                viA: "tên của món ăn",
+                answerKey: "c",
+                explanation: "<b>1 – c:</b> <i>Name of the dish</i> (tên món ăn) tương ứng với <b>banh chung</b> (bánh chưng)."
+            },
+            {
+                id: 2,
+                labelA: "2. history",
+                viA: "lịch sử / nguồn gốc",
+                answerKey: "e",
+                explanation: "<b>2 – e:</b> <i>History</i> (lịch sử) tương ứng với <b>originated in 6th Hung King's time</b> (bắt nguồn từ thời Vua Hùng thứ 6)."
+            },
+            {
+                id: 3,
+                labelA: "3. basic ingredients",
+                viA: "các nguyên liệu cơ bản",
+                answerKey: "a",
+                explanation: "<b>3 – a:</b> <i>Basic ingredients</i> (nguyên liệu cơ bản) tương ứng với <b>glutinous rice, green beans, pork</b> (gạo nếp, đậu xanh, thịt lợn)."
+            },
+            {
+                id: 4,
+                labelA: "4. on what occasion it's eaten",
+                viA: "dịp thưởng thức món ăn",
+                answerKey: "b",
+                explanation: "<b>4 – b:</b> <i>On what occasion it's eaten</i> (dịp được ăn) tương ứng với <b>at Tet, on the Hung Kings' anniversary</b> (vào dịp Tết, ngày Giỗ Tổ Hùng Vương)."
+            },
+            {
+                id: 5,
+                labelA: "5. type of dish",
+                viA: "loại món ăn",
+                answerKey: "d",
+                explanation: "<b>5 – d:</b> <i>Type of dish</i> (loại món ăn) tương ứng với <b>traditional dish</b> (món ăn truyền thống)."
+            }
+        ];
+
+        const t4ColumnB = [
+            { key: "a", text: "a. glutinous rice, green beans, pork", speak: "glutinous rice, green beans, pork" },
+            { key: "b", text: "b. at Tet, on the Hung Kings' anniversary", speak: "at Tet, on the Hung Kings' anniversary" },
+            { key: "c", text: "c. banh chung", speak: "banh chung" },
+            { key: "d", text: "d. traditional dish", speak: "traditional dish" },
+            { key: "e", text: "e. originated in 6th Hung King's time", speak: "originated in sixth Hung King's time" }
+        ];
+
+        /* ==================== DỮ LIỆU TAB 5: BÀI 5 (MÓN ĂN VN & BÀI NÓI MẪU) ==================== */
+        const t5DishOptions = [
+            "1. pancake",
+            "2. five-colour sticky rice",
+            "3. beef noodle soup",
+            "4. white rice",
+            "5. spring rolls"
+        ];
+
+        const t5CardsData = [
+            {
+                letter: "a",
+                emoji: "🥢",
+                bgClass: "from-amber-100 to-orange-100",
+                viTitle: "Nem rán / Chả giò",
+                descVi: "Cuốn bánh tráng nhân thịt băm, miến, mộc nhĩ chiên giòn vàng rộm",
+                answer: "5. spring rolls",
+                speak: "spring rolls",
+                ipa: "/sprɪŋ rəʊlz/",
+                explanation: "Hình <b>a</b> là những cuốn nem rán (chả giò) giòn rụm kèm nước chấm ➔ nối với <b>5. spring rolls</b>."
+            },
+            {
+                letter: "b",
+                emoji: "🥞",
+                bgClass: "from-yellow-100 to-amber-100",
+                viTitle: "Bánh xèo",
+                descVi: "Bánh bột gạo nghệ tráng mỏng giòn nhân tôm, thịt, giá đỗ ăn kèm rau sống",
+                answer: "1. pancake",
+                speak: "pancake",
+                ipa: "/ˈpænkeɪk/",
+                explanation: "Hình <b>b</b> là chiếc bánh xèo vàng giòn gập đôi ăn cùng rau sống và nước mắm ➔ nối với <b>1. pancake</b>."
+            },
+            {
+                letter: "c",
+                emoji: "🌈",
+                bgClass: "from-purple-100 via-pink-100 to-emerald-100",
+                viTitle: "Xôi ngũ sắc",
+                descVi: "Món xôi truyền thống vùng Tây Bắc với 5 màu sắc tự nhiên từ lá cây rừng",
+                answer: "2. five-colour sticky rice",
+                speak: "five-colour sticky rice",
+                ipa: "/ˌfaɪv ˈkʌlə ˈstɪki raɪs/",
+                explanation: "Hình <b>c</b> là mẹt xôi 5 màu rực rỡ (tím, đỏ, vàng, xanh, trắng) ➔ nối với <b>2. five-colour sticky rice</b>."
+            },
+            {
+                letter: "d",
+                emoji: "🍜",
+                bgClass: "from-red-100 to-amber-100",
+                viTitle: "Phở bò",
+                descVi: "Bánh phở mềm chan nước dùng xương bò hầm thơm lừng, thịt bò thái lát và hành lá",
+                answer: "3. beef noodle soup",
+                speak: "beef noodle soup",
+                ipa: "/biːf ˈnuːdl suːp/",
+                explanation: "Hình <b>d</b> là tô phở bò nóng hổi với bánh phở, thịt bò và hành lá ➔ nối với <b>3. beef noodle soup</b>."
+            },
+            {
+                letter: "e",
+                emoji: "🍚",
+                bgClass: "from-slate-100 to-emerald-50",
+                viTitle: "Cơm trắng",
+                descVi: "Bát cơm gạo tẻ trắng dẻo thơm, món ăn chính không thể thiếu trong bữa cơm Việt",
+                answer: "4. white rice",
+                speak: "white rice",
+                ipa: "/waɪt raɪs/",
+                explanation: "Hình <b>e</b> là bát cơm trắng dẻo thơm ➔ nối với <b>4. white rice</b>."
+            }
+        ];
+
+        const talkSamples = [
+            {
+                title: "Bánh chưng (Square sticky rice cake)",
+                en: "Today, I would like to talk about banh chung, which is one of the most famous traditional dishes in Viet Nam. Its basic ingredients are glutinous rice, green beans, pork, and black pepper, all wrapped in green dong leaves. Vietnamese people usually make and eat banh chung at Tet and on the Hung Kings' anniversary to show gratitude to our ancestors. I really love this dish because it is delicious, fragrant, and brings our whole family together during Tet.",
+                vi: "Hôm nay, mình muốn nói về bánh chưng, một trong những món ăn truyền thống nổi tiếng nhất ở Việt Nam. Nguyên liệu cơ bản của bánh gồm gạo nếp, đậu xanh, thịt lợn và hạt tiêu đen, tất cả được gói trong lá dong xanh. Người Việt thường gói và ăn bánh chưng vào dịp Tết và ngày Giỗ Tổ Hùng Vương để bày tỏ lòng biết ơn đối với tổ tiên. Mình rất thích món ăn này vì nó thơm ngon và gắn kết cả gia đình bên nhau trong dịp Tết.",
+                outline: [
+                    "1. Name of the dish: banh chung (bánh chưng)",
+                    "2. Basic ingredients: glutinous rice, green beans, pork, black pepper, dong leaves",
+                    "3. Occasion: at Tet and on the Hung Kings' anniversary",
+                    "4. Opinion: I really love it because it is delicious and brings our family together."
+                ]
+            },
+            {
+                title: "Phở bò (Beef noodle soup)",
+                en: "I'm going to talk about pho bo, or beef noodle soup, a well-known traditional dish of Viet Nam. The basic ingredients include flat rice noodles, sliced beef, herbs, and a rich broth simmered from beef bones and spices. Although people can enjoy pho bo at any time of the year, it is especially popular as a warm breakfast. I really love pho bo because the broth is flavorful and healthy, and it represents Vietnamese cuisine around the world.",
+                vi: "Mình sẽ nói về phở bò, một món ăn truyền thống nổi tiếng của Việt Nam. Các nguyên liệu cơ bản gồm bánh phở, thịt bò thái lát, rau thơm và nước dùng đậm đà được ninh từ xương bò cùng các loại gia vị. Mặc dù mọi người có thể thưởng thức phở bò vào bất kỳ thời điểm nào trong năm, món này đặc biệt được ưa chuộng cho bữa sáng ấm nóng. Mình rất thích phở bò vì nước dùng đậm vị, bổ dưỡng và đại diện cho ẩm thực Việt Nam trên khắp thế giới.",
+                outline: [
+                    "1. Name of the dish: pho bo (beef noodle soup)",
+                    "2. Basic ingredients: flat rice noodles, sliced beef, herbs, simmered beef broth",
+                    "3. Occasion: any time of the year, especially for breakfast",
+                    "4. Opinion: I really love it because the broth is flavorful and healthy."
+                ]
+            },
+            {
+                title: "Bánh xèo (Vietnamese sizzling pancake)",
+                en: "Let me tell you about banh xeo, a traditional Vietnamese pancake that many people enjoy. Its basic ingredients are rice flour, turmeric powder, coconut milk, shrimp, pork, and bean sprouts. Families often make banh xeo on weekends, rainy days, or during family gatherings. I like this dish very much because the crust is crispy and tasty, especially when wrapped in fresh herbs and dipped in sweet and sour fish sauce.",
+                vi: "Hãy để mình kể cho các bạn nghe về bánh xèo, một món bánh truyền thống của Việt Nam được rất nhiều người yêu thích. Nguyên liệu cơ bản của bánh gồm bột gạo, bột nghệ, nước cốt dừa, tôm, thịt lợn và giá đỗ. Các gia đình thường làm bánh xèo vào dịp cuối tuần, những ngày mưa hoặc các buổi sum họp gia đình. Mình rất thích món này vì lớp vỏ giòn rụm, thơm ngon, đặc biệt khi cuốn với rau sống và chấm nước mắm chua ngọt.",
+                outline: [
+                    "1. Name of the dish: banh xeo (Vietnamese pancake)",
+                    "2. Basic ingredients: rice flour, turmeric powder, coconut milk, shrimp, pork, bean sprouts",
+                    "3. Occasion: on weekends, rainy days, or family gatherings",
+                    "4. Opinion: I like it very much because the crust is crispy and tasty."
+                ]
+            }
+        ];
+
+        /* ==================== STATE VARIABLES ==================== */
+        let activeTab = 1;
+
+        // Tab 1 Flashcard state
+        let fcIndex = 0;
+        let fcFlipped = false;
+        let learnedWords = new Set();
+
+        // Tab 2 state
+        let t2BankWords = [];
+        let t2Placements = {};
+        let t2SelectedWord = null;
+        let t2Checked = false;
+        let t2Score = 0;
+
+        // Tab 3 state
+        let t3Selections = {};
+        let t3Checked = false;
+        let t3Score = 0;
+
+        // Tab 4 state
+        let t4BankList = [];
+        let t4Placements = {};
+        let t4SelectedKey = null;
+        let t4Checked = false;
+        let t4Score = 0;
+
+        // Tab 5 state
+        let t5BankList = [];
+        let t5Placements = {};
+        let t5SelectedDish = null;
+        let t5Checked = false;
+        let t5Score = 0;
+        let selectedTalkIndex = 0;
+
+        /* ==================== UTILITIES: AUDIO, SPEECH, SNOW, FIREWORKS ==================== */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playSound(type) {
+            initAudio();
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'correct') {
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'incorrect') {
+                osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(155, audioCtx.currentTime + 0.15);
+                gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.32);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.32);
+            } else if (type === 'click') {
+                osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.08);
+            }
+        }
+
+        function speakText(text, rate = 0.9) {
+            initAudio();
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-GB';
+            utterance.rate = rate;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function initSnow() {
+            const container = document.getElementById('snow-container');
+            container.innerHTML = '';
+            for (let i = 0; i < 26; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                const size = Math.random() * 5 + 3;
+                flake.style.width = `${size}px`;
+                flake.style.height = `${size}px`;
+                flake.style.left = `${Math.random() * 100}vw`;
+                flake.style.animationDuration = `${Math.random() * 6 + 6}s`;
+                flake.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(flake);
+            }
+        }
+
+        function triggerVictory() {
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6'];
+            const cx = canvas.width * (0.3 + Math.random() * 0.4);
+            const cy = canvas.height * (0.2 + Math.random() * 0.3);
+
+            for (let i = 0; i < 65; i++) {
+                const angle = (Math.PI * 2 * i) / 65;
+                const speed = Math.random() * 6 + 2;
+                particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+                particles.forEach(p => {
+                    if (p.alpha > 0.02) {
+                        active = true;
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.1;
+                        p.alpha *= 0.95;
+                        ctx.globalAlpha = p.alpha;
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+                if (active) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animate();
+        }
+
+        /* ==================== TAB NAVIGATION & SCORE ==================== */
+        function switchTab(tabId) {
+            playSound('click');
+            stopSpeech();
+            activeTab = tabId;
+
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById(`tab-btn-${i}`);
+                const sec = document.getElementById(`tab-section-${i}`);
+                if (i === tabId) {
+                    btn.className = "py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-emerald-700 text-white shadow" + (i === 5 ? " col-span-2 sm:col-span-1" : "");
+                    sec.classList.remove('hidden');
+                } else {
+                    btn.className = "py-2.5 px-3 rounded-xl font-bold transition-all cursor-pointer bg-white text-emerald-900 hover:bg-emerald-50 border border-emerald-200" + (i === 5 ? " col-span-2 sm:col-span-1" : "");
+                    sec.classList.add('hidden');
+                }
+            }
+            updateHeaderStats();
+        }
+
+        function updateHeaderStats() {
+            const badge = document.getElementById('progress-badge');
+            if (activeTab === 1) {
+                badge.innerText = `Từ mới: Đã thuộc ${learnedWords.size} / ${vocabData.length}`;
+            } else if (activeTab === 2) {
+                badge.innerText = `Bài 2: ${Object.keys(t2Placements).length} / 4 từ`;
+            } else if (activeTab === 3) {
+                badge.innerText = `Bài 3: ${Object.keys(t3Selections).length} / 6 câu`;
+            } else if (activeTab === 4) {
+                badge.innerText = `Bài 4: ${Object.keys(t4Placements).length} / 5 cặp`;
+            } else {
+                badge.innerText = `Bài 5: ${Object.keys(t5Placements).length} / 5 món`;
+            }
+            const totalScore = (learnedWords.size * 5) + t2Score + t3Score + t4Score + t5Score;
+            document.getElementById('score-display').innerText = totalScore;
+        }
+
+        /* ==================== TAB 1: FLASHCARDS & NEW WORDS ==================== */
+        function renderFlashcard() {
+            const item = vocabData[fcIndex];
+            const isLearned = learnedWords.has(item.id);
+            document.getElementById('fc-counter').innerText = `Thẻ ${fcIndex + 1} / ${vocabData.length} ${isLearned ? '✅' : ''}`;
+
+            const box = document.getElementById('flashcard-box');
+            if (!fcFlipped) {
+                box.innerHTML = `
+                    <div class="text-center space-y-2.5">
+                        <span class="inline-block bg-emerald-100 text-emerald-800 font-bold px-3 py-0.5 rounded-full text-sm">Mặt trước • Bấm vào thẻ để xem nghĩa</span>
+                        <div class="text-2xl sm:text-3xl font-black text-emerald-950 tracking-tight">${item.word} <span class="text-emerald-700 font-bold text-lg">${item.pos}</span></div>
+                        <div class="text-lg font-bold text-amber-800 bg-amber-50 inline-block px-4 py-1 rounded-xl border border-amber-200">${item.ipa}</div>
+                        <p class="text-gray-500 text-sm pt-2">👆 Chạm vào thẻ để lật xem nghĩa tiếng Việt, giải thích & câu ví dụ</p>
+                    </div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-emerald-100 pb-2">
+                            <span class="font-black text-emerald-950 text-lg">${item.word} <span class="text-emerald-700 font-semibold">${item.pos}</span> <span class="text-amber-800 font-bold">${item.ipa}</span></span>
+                            <span class="bg-emerald-600 text-white font-bold px-3 py-0.5 rounded-xl">🇻🇳 ${item.vi}</span>
+                        </div>
+                        <p class="text-gray-800"><b>💡 Giải thích:</b> ${item.explanation}</p>
+                        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 space-y-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-gray-900 font-semibold"><b>Ví dụ:</b> “${item.exampleEn}”</p>
+                                <button type="button" onclick="event.stopPropagation(); speakText('${item.exampleEn.replace(/'/g, "\\'")}')" class="bg-amber-300 hover:bg-amber-400 px-2.5 py-0.5 rounded-lg font-bold shrink-0 cursor-pointer">🔊</button>
+                            </div>
+                            <p class="text-emerald-800 italic text-sm">🇻🇳 ${item.exampleVi}</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function flipFlashcard() {
+            playSound('click');
+            fcFlipped = !fcFlipped;
+            renderFlashcard();
+        }
+
+        function prevFlashcard() {
+            playSound('click');
+            fcIndex = (fcIndex - 1 + vocabData.length) % vocabData.length;
+            fcFlipped = false;
+            renderFlashcard();
+        }
+
+        function nextFlashcard() {
+            playSound('click');
+            fcIndex = (fcIndex + 1) % vocabData.length;
+            fcFlipped = false;
+            renderFlashcard();
+        }
+
+        function speakCurrentFlashcard(rate) {
+            const item = vocabData[fcIndex];
+            speakText(item.word, rate);
+        }
+
+        function markFlashcardLearned() {
+            const item = vocabData[fcIndex];
+            if (!learnedWords.has(item.id)) {
+                learnedWords.add(item.id);
+                playSound('correct');
+                if (learnedWords.size === vocabData.length) triggerVictory();
+            } else {
+                playSound('click');
+            }
+            renderFlashcard();
+            renderVocabCardsGrid();
+            updateHeaderStats();
+        }
+
+        function renderVocabCardsGrid() {
+            const grid = document.getElementById('vocab-cards-grid');
+            grid.innerHTML = vocabData.map(item => {
+                const isLearned = learnedWords.has(item.id);
+                return `
+                    <div class="rounded-2xl border-2 ${isLearned ? 'bg-emerald-50/90 border-emerald-400' : 'bg-white border-emerald-200'} p-4 shadow-sm hover:border-emerald-400 transition space-y-2">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <div>
+                                <span class="font-extrabold text-emerald-950">${item.id}. ${item.word}</span>
+                                <span class="text-emerald-700 font-semibold">${item.pos}</span>
+                                <span class="text-amber-800 font-bold ml-1">${item.ipa}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="speakText('${item.word}', 0.92)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-0.5 rounded-lg font-bold cursor-pointer" title="Nghe chuẩn">🔊</button>
+                                <button type="button" onclick="speakText('${item.word}', 0.6)" class="bg-amber-300 hover:bg-amber-400 text-emerald-950 px-2.5 py-0.5 rounded-lg font-bold cursor-pointer" title="Nghe chậm">🐢</button>
+                            </div>
+                        </div>
+                        <p class="font-bold text-emerald-900">🇻🇳 ${item.vi}</p>
+                        <p class="text-gray-700 text-sm leading-relaxed">${item.explanation}</p>
+                        <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5 space-y-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-gray-900 text-sm font-medium">“${item.exampleEn}”</p>
+                                <button type="button" onclick="speakText('${item.exampleEn.replace(/'/g, "\\'")}')" class="bg-amber-200 hover:bg-amber-300 px-2 py-0.5 rounded text-sm shrink-0 cursor-pointer">🔊</button>
+                            </div>
+                            <p class="text-emerald-800 italic text-xs">🇻🇳 ${item.exampleVi}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function speakAllVocab() {
+            const allText = vocabData.map(v => v.word).join('. ');
+            speakText(allText, 0.85);
+        }
+
+        /* ==================== TAB 2: READING & EXERCISE 2 ==================== */
+        function toggleEx1Ideas() {
+            playSound('click');
+            document.getElementById('ex1-ideas-box').classList.toggle('hidden');
+        }
+
+        function speakReadingPassage() {
+            const fullText = "England's traditions have been around for hundreds, even thousands of years. English cuisine is among the deep-rooted traditions that English people are proud to keep alive. Typical English cuisine has developed over many centuries, and people say that fish and chips is the most English dish of all. It is believed that fish and chips appeared in England in the 19th century. The earliest fish and chip shop opened in London during the 1860s. Since then people have considered fish and chips to be England's national dish, and it is now a common takeaway in the United Kingdom. The basic ingredients of the dish are fried fish served with chips. People in different places may add peas, vinegar, lemon, or ketchup. Fish and chips is served hot as the main dish in England. Although there is oil and carbohydrates in fish and chips, it is healthier than other takeaway dishes. Now there are fish and chip shops in many countries, and it is becoming more and more popular in other countries too. Preserving and promoting fish and chips is the way English people keep themselves associated with the past.";
+            speakText(fullText, 0.9);
+        }
+
+        function togglePassageTranslation() {
+            playSound('click');
+            document.getElementById('passage-vi-box').classList.toggle('hidden');
+        }
+
+        function initTab2Data() {
+            t2BankWords = shuffleArray(t2Items.map(i => i.answer));
+            t2Placements = {};
+            t2SelectedWord = null;
+            t2Checked = false;
+            t2Score = 0;
+        }
+
+        function renderTab2() {
+            const bank = document.getElementById('t2-word-bank');
+            bank.innerHTML = '';
+
+            const used = new Set(Object.values(t2Placements));
+            let remaining = 0;
+
+            t2BankWords.forEach(word => {
+                if (used.has(word)) return;
+                remaining++;
+
+                const isSelected = t2SelectedWord === word;
+                const chip = document.createElement('div');
+                chip.draggable = !t2Checked;
+                chip.className = isSelected
+                    ? "drag-chip p-2.5 rounded-xl border-2 border-amber-500 bg-amber-200 ring-2 ring-amber-300 font-extrabold text-emerald-950 flex items-center justify-between shadow-sm"
+                    : "drag-chip p-2.5 rounded-xl border border-emerald-400 bg-white hover:bg-emerald-50 font-extrabold text-gray-900 flex items-center justify-between shadow-sm";
+
+                chip.ondragstart = (e) => {
+                    if (t2Checked) return;
+                    chip.classList.add('dragging');
+                    e.dataTransfer.setData('text/plain', word);
+                };
+                chip.ondragend = () => chip.classList.remove('dragging');
+                chip.onclick = () => {
+                    playSound('click');
+                    speakText(word);
+                    if (t2Checked) return;
+                    t2SelectedWord = (t2SelectedWord === word) ? null : word;
+                    document.getElementById('t2-hint-bar').innerHTML = t2SelectedWord
+                        ? `🎯 Đang chọn từ: <b>${word}</b> — Chạm vào ô trống tương ứng bên dưới!`
+                        : `💡 Kéo thả hoặc bấm chọn từ gạch chân rồi chạm vào ô tương ứng`;
+                    renderTab2();
+                };
+
+                chip.innerHTML = `
+                    <span>${word}</span>
+                    <button type="button" onclick="event.stopPropagation(); speakText('${word}')" class="bg-amber-300 hover:bg-amber-400 px-2 py-0.5 rounded-lg text-sm cursor-pointer">🔊</button>
+                `;
+                bank.appendChild(chip);
+            });
+
+            if (remaining === 0) {
+                bank.innerHTML = `<div class="col-span-full text-center text-emerald-800 font-bold py-1.5">✅ Đã điền đủ cả 4 từ vào bảng!</div>`;
+            }
+
+            const rows = document.getElementById('t2-table-rows');
+            rows.innerHTML = '';
+
+            t2Items.forEach(item => {
+                const placed = t2Placements[item.id];
+                const row = document.createElement('div');
+                row.className = "grid grid-cols-12 items-center py-3 px-4 hover:bg-emerald-50/50 transition";
+
+                let zoneClass = "drop-zone w-full";
+                let zoneLabel = placed ? placed : "Kéo từ vào đây";
+
+                if (t2Checked) {
+                    if (placed === item.answer) {
+                        zoneClass += " correct";
+                        zoneLabel = `✓ ${placed}`;
+                    } else {
+                        zoneClass += " incorrect";
+                        zoneLabel = `✗ ${placed || 'trống'} ➔ ${item.answer}`;
+                    }
+                } else if (t2SelectedWord !== null) {
+                    zoneClass += " ready-target";
+                }
+
+                const zone = document.createElement('div');
+                zone.className = zoneClass;
+                zone.innerText = zoneLabel;
+
+                zone.ondragover = (e) => { e.preventDefault(); if (!t2Checked) zone.classList.add('drag-over'); };
+                zone.ondragleave = () => zone.classList.remove('drag-over');
+                zone.ondrop = (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    if (t2Checked) return;
+                    const dragged = e.dataTransfer.getData('text/plain') || t2SelectedWord;
+                    if (!dragged) return;
+                    placeTab2Word(item.id, dragged);
+                };
+                zone.onclick = () => {
+                    if (t2Checked) { speakText(item.answer); return; }
+                    playSound('click');
+                    if (t2SelectedWord !== null) {
+                        placeTab2Word(item.id, t2SelectedWord);
+                    } else if (placed) {
+                        delete t2Placements[item.id];
+                        renderTab2();
+                    }
+                };
+
+                const leftCol = document.createElement('div');
+                leftCol.className = "col-span-7 pr-2";
+                leftCol.innerHTML = `
+                    <div class="font-bold text-gray-900">${item.id}. ${item.meaning}</div>
+                    <div class="text-emerald-700 text-sm italic">(${item.meaningVi})</div>
+                `;
+
+                const rightCol = document.createElement('div');
+                rightCol.className = "col-span-5";
+                rightCol.appendChild(zone);
+
+                row.appendChild(leftCol);
+                row.appendChild(rightCol);
+                rows.appendChild(row);
+            });
+
+            updateHeaderStats();
+        }
+
+        function placeTab2Word(itemId, word) {
+            Object.keys(t2Placements).forEach(k => {
+                if (t2Placements[k] === word) delete t2Placements[k];
+            });
+            t2Placements[itemId] = word;
+            t2SelectedWord = null;
+            playSound('click');
+            speakText(word);
+            document.getElementById('t2-hint-bar').innerHTML = `💡 Kéo thả hoặc bấm chọn từ gạch chân rồi chạm vào ô tương ứng`;
+            renderTab2();
+        }
+
+        function checkTab2() {
+            const count = Object.keys(t2Placements).length;
+            if (count < 4 && !t2Checked) {
+                playSound('incorrect');
+                document.getElementById('t2-hint-bar').innerHTML = `⚠️ Bạn mới điền ${count}/4 từ. Hãy hoàn thành cả 4 dòng trước nhé!`;
+                return;
+            }
+            t2Checked = true;
+            t2SelectedWord = null;
+            let correct = 0;
+            t2Items.forEach(item => { if (t2Placements[item.id] === item.answer) correct++; });
+            t2Score = correct * 10;
+            renderTab2();
+
+            const panel = document.getElementById('t2-explanation-panel');
+            const banner = document.getElementById('t2-result-banner');
+            const list = document.getElementById('t2-explanations-list');
+            panel.classList.remove('hidden');
+
+            if (correct === 4) {
+                playSound('correct');
+                triggerVictory();
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-500";
+                banner.innerText = `🎉 Xuất sắc! Bạn nối đúng cả 4 / 4 từ gạch chân (+${t2Score} điểm)!`;
+            } else {
+                playSound('incorrect');
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-amber-100 text-amber-900 border border-amber-500";
+                banner.innerText = `📊 Kết quả Bài 2: Đúng ${correct} / 4 từ (+${t2Score} điểm). Xem giải thích bên dưới!`;
+            }
+
+            list.innerHTML = t2Items.map(item => `
+                <div class="p-3 rounded-xl bg-white border border-emerald-200 space-y-1">
+                    <div class="flex justify-between items-center">
+                        <span class="font-extrabold text-emerald-950">${item.id}. ${item.meaning} ➔ <span class="text-emerald-700">${item.answer}</span> ${item.ipa}</span>
+                        <button type="button" onclick="speakText('${item.answer}')" class="bg-amber-200 hover:bg-amber-300 px-2.5 py-0.5 rounded-lg text-sm cursor-pointer">🔊</button>
+                    </div>
+                    <p class="text-gray-700 text-sm">${item.explanation}</p>
+                </div>
+            `).join('');
+        }
+
+        function resetTab2() {
+            playSound('click');
+            initTab2Data();
+            document.getElementById('t2-explanation-panel').classList.add('hidden');
+            document.getElementById('t2-hint-bar').innerHTML = `💡 Kéo thả hoặc bấm chọn từ gạch chân rồi chạm vào ô tương ứng`;
+            renderTab2();
+        }
+
+        /* ==================== TAB 3: TRUE / FALSE (EXERCISE 3) ==================== */
+        function renderTab3() {
+            const container = document.getElementById('t3-tf-rows');
+            container.innerHTML = '';
+
+            t3Statements.forEach(st => {
+                const chosen = t3Selections[st.id];
+                const row = document.createElement('div');
+                row.className = "grid grid-cols-12 items-center py-3.5 px-4 hover:bg-emerald-50/40 transition gap-2";
+
+                const textCol = document.createElement('div');
+                textCol.className = "col-span-8 sm:col-span-9 space-y-1";
+                textCol.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <span class="font-extrabold text-emerald-900">${st.id}.</span>
+                        <div>
+                            <p class="font-semibold text-gray-900">${st.text}</p>
+                            <p class="text-emerald-700 text-sm italic">🇻🇳 ${st.vi}</p>
+                        </div>
+                        <button type="button" onclick="speakText('${st.text.replace(/'/g, "\\'")}')" class="bg-amber-200 hover:bg-amber-300 px-2 py-0.5 rounded-lg text-sm shrink-0 cursor-pointer">🔊</button>
+                    </div>
+                `;
+
+                const tCol = document.createElement('div');
+                tCol.className = "col-span-2 sm:col-span-1.5 flex justify-center";
+                tCol.appendChild(createTFButton(st, "T", chosen));
+
+                const fCol = document.createElement('div');
+                fCol.className = "col-span-2 sm:col-span-1.5 flex justify-center";
+                fCol.appendChild(createTFButton(st, "F", chosen));
+
+                row.appendChild(textCol);
+                row.appendChild(tCol);
+                row.appendChild(fCol);
+                container.appendChild(row);
+            });
+
+            updateHeaderStats();
+        }
+
+        function createTFButton(st, val, chosen) {
+            const btn = document.createElement('button');
+            btn.type = "button";
+            const isSelected = chosen === val;
+
+            let cls = "w-11 h-11 rounded-xl font-black border-2 transition cursor-pointer flex items-center justify-center shadow-sm ";
+            if (!t3Checked) {
+                cls += isSelected
+                    ? "bg-emerald-700 text-white border-emerald-800 scale-105"
+                    : "bg-white text-gray-800 border-emerald-300 hover:bg-emerald-100";
+                btn.innerText = isSelected ? `✓ ${val}` : val;
+            } else {
+                if (val === st.answer) {
+                    cls += "bg-emerald-600 text-white border-emerald-800";
+                    btn.innerText = `✓ ${val}`;
+                } else if (isSelected && val !== st.answer) {
+                    cls += "bg-red-500 text-white border-red-700";
+                    btn.innerText = `✗ ${val}`;
+                } else {
+                    cls += "bg-gray-100 text-gray-400 border-gray-200";
+                    btn.innerText = val;
+                }
+            }
+
+            btn.className = cls;
+            btn.onclick = () => {
+                if (t3Checked) return;
+                playSound('click');
+                t3Selections[st.id] = val;
+                renderTab3();
+            };
+            return btn;
+        }
+
+        function checkTab3() {
+            const count = Object.keys(t3Selections).length;
+            if (count < 6 && !t3Checked) {
+                playSound('incorrect');
+                const panel = document.getElementById('t3-explanation-panel');
+                const banner = document.getElementById('t3-result-banner');
+                panel.classList.remove('hidden');
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-amber-100 text-amber-900 border border-amber-500";
+                banner.innerText = `⚠️ Bạn mới chọn ${count}/6 câu. Hãy tích đủ T hoặc F cho cả 6 câu rồi bấm Chấm Điểm nhé!`;
+                return;
+            }
+
+            t3Checked = true;
+            let correct = 0;
+            t3Statements.forEach(st => { if (t3Selections[st.id] === st.answer) correct++; });
+            t3Score = correct * 10;
+            renderTab3();
+
+            const panel = document.getElementById('t3-explanation-panel');
+            const banner = document.getElementById('t3-result-banner');
+            const list = document.getElementById('t3-explanations-list');
+            panel.classList.remove('hidden');
+
+            if (correct === 6) {
+                playSound('correct');
+                triggerVictory();
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-500";
+                banner.innerText = `🎉 Tuyệt vời! Bạn làm đúng cả 6 / 6 câu True/False (+${t3Score} điểm)!`;
+            } else {
+                playSound('incorrect');
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-amber-100 text-amber-900 border border-amber-500";
+                banner.innerText = `📊 Kết quả Bài 3: Đúng ${correct} / 6 câu (+${t3Score} điểm). Xem dẫn chứng chi tiết bên dưới!`;
+            }
+
+            list.innerHTML = t3Statements.map(st => {
+                const isOk = t3Selections[st.id] === st.answer;
+                return `
+                    <div class="p-3.5 rounded-xl border-2 ${isOk ? 'bg-emerald-50 border-emerald-400' : 'bg-white border-amber-300'} space-y-1">
+                        <div class="flex flex-wrap justify-between items-center gap-2">
+                            <span class="font-extrabold text-emerald-950">Câu ${st.id}: Đáp án đúng là ${st.answer === 'T' ? 'T (True)' : 'F (False)'}</span>
+                            <span class="px-2.5 py-0.5 rounded-lg text-sm font-bold ${isOk ? 'bg-emerald-600 text-white' : 'bg-red-100 text-red-700'}">
+                                ${isOk ? 'Chính xác ✓' : `Bạn chọn: ${t3Selections[st.id] || 'trống'}`}
+                            </span>
+                        </div>
+                        <p class="text-emerald-900 font-semibold text-sm">📌 Dẫn chứng: ${st.evidence}</p>
+                        <p class="text-gray-700 text-sm">${st.explanation}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetTab3() {
+            playSound('click');
+            t3Selections = {};
+            t3Checked = false;
+            t3Score = 0;
+            document.getElementById('t3-explanation-panel').classList.add('hidden');
+            renderTab3();
+        }
+
+        /* ==================== TAB 4: EXERCISE 4 (MATCHING A - B) ==================== */
+        function initTab4Data() {
+            t4BankList = shuffleArray(t4ColumnB);
+            t4Placements = {};
+            t4SelectedKey = null;
+            t4Checked = false;
+            t4Score = 0;
+        }
+
+        function renderTab4() {
+            const bank = document.getElementById('t4-bank-list');
+            bank.innerHTML = '';
+
+            const usedKeys = new Set(Object.values(t4Placements));
+            let remaining = 0;
+
+            t4BankList.forEach(itemB => {
+                if (usedKeys.has(itemB.key)) return;
+                remaining++;
+
+                const isSelected = t4SelectedKey === itemB.key;
+                const chip = document.createElement('div');
+                chip.draggable = !t4Checked;
+                chip.className = isSelected
+                    ? "drag-chip p-3 rounded-xl border-2 border-amber-500 bg-amber-200 ring-2 ring-amber-300 font-bold text-emerald-950 flex items-center justify-between gap-2 shadow-sm"
+                    : "drag-chip p-3 rounded-xl border border-emerald-400 bg-white hover:bg-emerald-50 font-bold text-gray-900 flex items-center justify-between gap-2 shadow-sm";
+
+                chip.ondragstart = (e) => {
+                    if (t4Checked) return;
+                    chip.classList.add('dragging');
+                    e.dataTransfer.setData('text/plain', itemB.key);
+                };
+                chip.ondragend = () => chip.classList.remove('dragging');
+                chip.onclick = () => {
+                    playSound('click');
+                    speakText(itemB.speak);
+                    if (t4Checked) return;
+                    t4SelectedKey = (t4SelectedKey === itemB.key) ? null : itemB.key;
+                    document.getElementById('t4-hint-bar').innerHTML = t4SelectedKey
+                        ? `🎯 Đang chọn: <b>${itemB.text}</b> — Chạm vào ô tương ứng bên phải Cột A!`
+                        : `💡 Kéo thả thẻ B hoặc bấm chọn thẻ B rồi chạm vào ô bên cạnh mục A`;
+                    renderTab4();
+                };
+
+                chip.innerHTML = `
+                    <span>${itemB.text}</span>
+                    <button type="button" onclick="event.stopPropagation(); speakText('${itemB.speak.replace(/'/g, "\\'")}')" class="bg-amber-300 hover:bg-amber-400 px-2.5 py-0.5 rounded-lg text-sm shrink-0 cursor-pointer">🔊</button>
+                `;
+                bank.appendChild(chip);
+            });
+
+            if (remaining === 0) {
+                bank.innerHTML = `<div class="col-span-full text-center text-emerald-800 font-bold py-1.5">✅ Đã nối đủ cả 5 mục Cột A với Cột B!</div>`;
+            }
+
+            const rows = document.getElementById('t4-rows-list');
+            rows.innerHTML = '';
+
+            t4ColumnA.forEach(rowA => {
+                const placedKey = t4Placements[rowA.id];
+                const placedObj = t4ColumnB.find(b => b.key === placedKey);
+                const correctObj = t4ColumnB.find(b => b.key === rowA.answerKey);
+
+                const row = document.createElement('div');
+                row.className = "grid grid-cols-12 items-center py-3 px-4 hover:bg-emerald-50/40 transition gap-2";
+
+                let zoneClass = "drop-zone w-full text-left justify-start";
+                let zoneLabel = placedObj ? placedObj.text : "Kéo thẻ a – e vào đây";
+
+                if (t4Checked) {
+                    if (placedKey === rowA.answerKey) {
+                        zoneClass += " correct";
+                        zoneLabel = `✓ ${placedObj.text}`;
+                    } else {
+                        zoneClass += " incorrect";
+                        zoneLabel = `✗ ${placedObj ? placedObj.text : 'trống'} ➔ ${correctObj.text}`;
+                    }
+                } else if (t4SelectedKey !== null) {
+                    zoneClass += " ready-target";
+                }
+
+                const zone = document.createElement('div');
+                zone.className = zoneClass;
+                zone.innerText = zoneLabel;
+
+                zone.ondragover = (e) => { e.preventDefault(); if (!t4Checked) zone.classList.add('drag-over'); };
+                zone.ondragleave = () => zone.classList.remove('drag-over');
+                zone.ondrop = (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    if (t4Checked) return;
+                    const draggedKey = e.dataTransfer.getData('text/plain') || t4SelectedKey;
+                    if (!draggedKey) return;
+                    placeTab4Key(rowA.id, draggedKey);
+                };
+                zone.onclick = () => {
+                    if (t4Checked) { speakText(correctObj.speak); return; }
+                    playSound('click');
+                    if (t4SelectedKey !== null) {
+                        placeTab4Key(rowA.id, t4SelectedKey);
+                    } else if (placedKey) {
+                        delete t4Placements[rowA.id];
+                        renderTab4();
+                    }
+                };
+
+                const leftCol = document.createElement('div');
+                leftCol.className = "col-span-5";
+                leftCol.innerHTML = `
+                    <div class="font-extrabold text-gray-900">${rowA.labelA}</div>
+                    <div class="text-emerald-700 text-sm italic">(${rowA.viA})</div>
+                `;
+
+                const rightCol = document.createElement('div');
+                rightCol.className = "col-span-7";
+                rightCol.appendChild(zone);
+
+                row.appendChild(leftCol);
+                row.appendChild(rightCol);
+                rows.appendChild(row);
+            });
+
+            updateHeaderStats();
+        }
+
+        function placeTab4Key(rowId, key) {
+            Object.keys(t4Placements).forEach(k => {
+                if (t4Placements[k] === key) delete t4Placements[k];
+            });
+            t4Placements[rowId] = key;
+            t4SelectedKey = null;
+            const obj = t4ColumnB.find(b => b.key === key);
+            playSound('click');
+            if (obj) speakText(obj.speak);
+            document.getElementById('t4-hint-bar').innerHTML = `💡 Kéo thả thẻ B hoặc bấm chọn thẻ B rồi chạm vào ô bên cạnh mục A`;
+            renderTab4();
+        }
+
+        function checkTab4() {
+            const count = Object.keys(t4Placements).length;
+            if (count < 5 && !t4Checked) {
+                playSound('incorrect');
+                document.getElementById('t4-hint-bar').innerHTML = `⚠️ Bạn mới nối ${count}/5 cặp. Hãy hoàn thành cả 5 dòng trước nhé!`;
+                return;
+            }
+            t4Checked = true;
+            t4SelectedKey = null;
+            let correct = 0;
+            t4ColumnA.forEach(r => { if (t4Placements[r.id] === r.answerKey) correct++; });
+            t4Score = correct * 10;
+            renderTab4();
+
+            const panel = document.getElementById('t4-explanation-panel');
+            const banner = document.getElementById('t4-result-banner');
+            const list = document.getElementById('t4-explanations-list');
+            panel.classList.remove('hidden');
+
+            if (correct === 5) {
+                playSound('correct');
+                triggerVictory();
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-500";
+                banner.innerText = `🎉 Xuất sắc! Bạn nối đúng cả 5 / 5 cặp thông tin Bánh chưng (+${t4Score} điểm)!`;
+            } else {
+                playSound('incorrect');
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-amber-100 text-amber-900 border border-amber-500";
+                banner.innerText = `📊 Kết quả Bài 4: Đúng ${correct} / 5 cặp (+${t4Score} điểm). Xem giải thích chi tiết bên dưới!`;
+            }
+
+            list.innerHTML = t4ColumnA.map(r => `
+                <div class="p-3 rounded-xl bg-white border border-emerald-200 text-gray-800 text-sm">
+                    ${r.explanation}
+                </div>
+            `).join('');
+        }
+
+        function resetTab4() {
+            playSound('click');
+            initTab4Data();
+            document.getElementById('t4-explanation-panel').classList.add('hidden');
+            document.getElementById('t4-hint-bar').innerHTML = `💡 Kéo thả thẻ B hoặc bấm chọn thẻ B rồi chạm vào ô bên cạnh mục A`;
+            renderTab4();
+        }
+
+        /* ==================== TAB 5: EXERCISE 5 (DISH MATCHING & SPEAKING TALK) ==================== */
+        function initTab5Data() {
+            t5BankList = shuffleArray(t5DishOptions);
+            t5Placements = {};
+            t5SelectedDish = null;
+            t5Checked = false;
+            t5Score = 0;
+        }
+
+        function renderTab5() {
+            const bank = document.getElementById('t5-dish-bank');
+            bank.innerHTML = '';
+
+            const used = new Set(Object.values(t5Placements));
+            let remaining = 0;
+
+            t5BankList.forEach(dish => {
+                if (used.has(dish)) return;
+                remaining++;
+
+                const cleanSpeak = dish.replace(/^\d+\.\s*/, '');
+                const isSelected = t5SelectedDish === dish;
+                const chip = document.createElement('div');
+                chip.draggable = !t5Checked;
+                chip.className = isSelected
+                    ? "drag-chip p-2.5 rounded-xl border-2 border-amber-500 bg-amber-200 ring-2 ring-amber-300 font-bold text-emerald-950 flex items-center justify-between gap-1.5 shadow-sm"
+                    : "drag-chip p-2.5 rounded-xl border border-emerald-400 bg-white hover:bg-emerald-50 font-bold text-gray-900 flex items-center justify-between gap-1.5 shadow-sm";
+
+                chip.ondragstart = (e) => {
+                    if (t5Checked) return;
+                    chip.classList.add('dragging');
+                    e.dataTransfer.setData('text/plain', dish);
+                };
+                chip.ondragend = () => chip.classList.remove('dragging');
+                chip.onclick = () => {
+                    playSound('click');
+                    speakText(cleanSpeak);
+                    if (t5Checked) return;
+                    t5SelectedDish = (t5SelectedDish === dish) ? null : dish;
+                    document.getElementById('t5-hint-bar').innerHTML = t5SelectedDish
+                        ? `🎯 Đang chọn: <b>${dish}</b> — Chạm vào ô thả dưới hình món ăn tương ứng!`
+                        : `💡 Kéo thả tên món ăn hoặc bấm chọn rồi chạm vào thẻ món ăn`;
+                    renderTab5();
+                };
+
+                chip.innerHTML = `
+                    <span class="text-sm font-extrabold">${dish}</span>
+                    <button type="button" onclick="event.stopPropagation(); speakText('${cleanSpeak}')" class="bg-amber-300 hover:bg-amber-400 px-2 py-0.5 rounded-lg text-xs shrink-0 cursor-pointer">🔊</button>
+                `;
+                bank.appendChild(chip);
+            });
+
+            if (remaining === 0) {
+                bank.innerHTML = `<div class="col-span-full text-center text-emerald-800 font-bold py-1.5">✅ Đã ghép tên cho cả 5 món ăn Việt Nam!</div>`;
+            }
+
+            const grid = document.getElementById('t5-cards-grid');
+            grid.innerHTML = '';
+
+            t5CardsData.forEach(card => {
+                const placed = t5Placements[card.letter];
+                const wrap = document.createElement('div');
+                wrap.className = "bg-white rounded-2xl border-2 border-emerald-200 p-3.5 shadow-sm flex flex-col justify-between gap-2.5 hover:border-emerald-400 transition";
+
+                let zoneClass = "drop-zone w-full text-sm";
+                let zoneLabel = placed ? placed : "Kéo tên món vào đây";
+
+                if (t5Checked) {
+                    if (placed === card.answer) {
+                        zoneClass += " correct";
+                        zoneLabel = `✓ ${placed}`;
+                    } else {
+                        zoneClass += " incorrect";
+                        zoneLabel = `✗ ${placed || 'trống'} ➔ ${card.answer}`;
+                    }
+                } else if (t5SelectedDish !== null) {
+                    zoneClass += " ready-target";
+                }
+
+                const zone = document.createElement('div');
+                zone.className = zoneClass;
+                zone.innerText = zoneLabel;
+
+                zone.ondragover = (e) => { e.preventDefault(); if (!t5Checked) zone.classList.add('drag-over'); };
+                zone.ondragleave = () => zone.classList.remove('drag-over');
+                zone.ondrop = (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    if (t5Checked) return;
+                    const dragged = e.dataTransfer.getData('text/plain') || t5SelectedDish;
+                    if (!dragged) return;
+                    placeTab5Dish(card.letter, dragged);
+                };
+                zone.onclick = () => {
+                    if (t5Checked) { speakText(card.speak); return; }
+                    playSound('click');
+                    if (t5SelectedDish !== null) {
+                        placeTab5Dish(card.letter, t5SelectedDish);
+                    } else if (placed) {
+                        delete t5Placements[card.letter];
+                        renderTab5();
+                    }
+                };
+
+                wrap.innerHTML = `
+                    <div class="bg-gradient-to-br ${card.bgClass} rounded-xl p-3 flex items-center justify-between border border-emerald-100">
+                        <span class="bg-emerald-800 text-white font-black w-8 h-8 rounded-full flex items-center justify-center uppercase">${card.letter}</span>
+                        <span class="text-4xl">${card.emoji}</span>
+                        <button type="button" onclick="speakText('${card.speak}')" class="bg-white/90 hover:bg-white px-2.5 py-1 rounded-lg shadow-sm font-bold text-sm cursor-pointer">🔊</button>
+                    </div>
+                    <div>
+                        <div class="font-extrabold text-emerald-950">${card.viTitle}</div>
+                        <p class="text-gray-600 text-xs leading-relaxed">${card.descVi}</p>
+                    </div>
+                `;
+                wrap.appendChild(zone);
+                grid.appendChild(wrap);
+            });
+
+            updateHeaderStats();
+        }
+
+        function placeTab5Dish(letter, dish) {
+            Object.keys(t5Placements).forEach(k => {
+                if (t5Placements[k] === dish) delete t5Placements[k];
+            });
+            t5Placements[letter] = dish;
+            t5SelectedDish = null;
+            playSound('click');
+            speakText(dish.replace(/^\d+\.\s*/, ''));
+            document.getElementById('t5-hint-bar').innerHTML = `💡 Kéo thả tên món ăn hoặc bấm chọn rồi chạm vào thẻ món ăn`;
+            renderTab5();
+        }
+
+        function checkTab5() {
+            const count = Object.keys(t5Placements).length;
+            if (count < 5 && !t5Checked) {
+                playSound('incorrect');
+                document.getElementById('t5-hint-bar').innerHTML = `⚠️ Bạn mới nối ${count}/5 món. Hãy hoàn thành cả 5 thẻ trước nhé!`;
+                return;
+            }
+            t5Checked = true;
+            t5SelectedDish = null;
+            let correct = 0;
+            t5CardsData.forEach(c => { if (t5Placements[c.letter] === c.answer) correct++; });
+            t5Score = correct * 10;
+            renderTab5();
+
+            const panel = document.getElementById('t5-explanation-panel');
+            const banner = document.getElementById('t5-result-banner');
+            const list = document.getElementById('t5-explanations-list');
+            panel.classList.remove('hidden');
+
+            if (correct === 5) {
+                playSound('correct');
+                triggerVictory();
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-500";
+                banner.innerText = `🎉 Xuất sắc! Bạn nối đúng cả 5 / 5 món ăn Việt Nam (+${t5Score} điểm)!`;
+            } else {
+                playSound('incorrect');
+                banner.className = "font-extrabold text-center p-3 rounded-xl bg-amber-100 text-amber-900 border border-amber-500";
+                banner.innerText = `📊 Kết quả Phần A: Đúng ${correct} / 5 món (+${t5Score} điểm). Xem giải thích chi tiết bên dưới!`;
+            }
+
+            list.innerHTML = t5CardsData.map(c => `
+                <div class="p-3 rounded-xl bg-white border border-emerald-200 flex flex-wrap justify-between items-center gap-2 text-sm">
+                    <span>${c.explanation} <span class="text-amber-800 font-bold">${c.ipa}</span></span>
+                    <button type="button" onclick="speakText('${c.speak}')" class="bg-amber-200 hover:bg-amber-300 px-2.5 py-0.5 rounded-lg font-bold cursor-pointer">🔊 Nghe</button>
+                </div>
+            `).join('');
+        }
+
+        function resetTab5() {
+            playSound('click');
+            initTab5Data();
+            document.getElementById('t5-explanation-panel').classList.add('hidden');
+            document.getElementById('t5-hint-bar').innerHTML = `💡 Kéo thả tên món ăn hoặc bấm chọn rồi chạm vào thẻ món ăn`;
+            renderTab5();
+        }
+
+        function selectTalkSample(idx) {
+            playSound('click');
+            stopSpeech();
+            selectedTalkIndex = idx;
+            for (let i = 0; i < talkSamples.length; i++) {
+                const btn = document.getElementById(`talk-btn-${i}`);
+                if (i === idx) {
+                    btn.className = "py-2 px-4 rounded-xl font-bold bg-emerald-700 text-white shadow cursor-pointer";
+                } else {
+                    btn.className = "py-2 px-4 rounded-xl font-bold bg-white text-emerald-900 border border-emerald-300 hover:bg-emerald-50 cursor-pointer";
+                }
+            }
+            renderTalkSample();
+        }
+
+        function renderTalkSample() {
+            const sample = talkSamples[selectedTalkIndex];
+            const box = document.getElementById('talk-sample-container');
+            box.innerHTML = `
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-emerald-100 pb-2.5">
+                    <span class="font-extrabold text-emerald-950">🗣️ Bài nói mẫu: ${sample.title}</span>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="speakText('${sample.en.replace(/'/g, "\\'")}', 0.88)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-1 rounded-xl shadow cursor-pointer">
+                            🔊 Nghe bài nói mẫu
+                        </button>
+                        <button type="button" onclick="stopSpeech()" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold px-3 py-1 rounded-xl border border-gray-300 cursor-pointer">
+                            ⏹️ Dừng
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-emerald-50/70 rounded-xl p-3 border border-emerald-200">
+                    <p class="font-bold text-emerald-900 text-sm mb-1">📌 Dàn ý 4 bước theo yêu cầu sách giáo khoa:</p>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-1 text-sm text-gray-800">
+                        ${sample.outline.map(line => `<li>• ${line}</li>`).join('')}
+                    </ul>
+                </div>
+                <p class="text-gray-900 leading-relaxed font-medium">“${sample.en}”</p>
+                <p class="text-emerald-800 italic text-sm leading-relaxed border-t border-emerald-100 pt-2">🇻🇳 <b>Dịch nghĩa:</b> ${sample.vi}</p>
+            `;
+        }
+
+        /* ==================== INITIALIZATION ==================== */
+        window.onload = function() {
+            initSnow();
+            renderFlashcard();
+            renderVocabCardsGrid();
+
+            initTab2Data();
+            renderTab2();
+
+            renderTab3();
+
+            initTab4Data();
+            renderTab4();
+
+            initTab5Data();
+            renderTab5();
+            renderTalkSample();
+
+            updateHeaderStats();
+        };
+    </script>
+</body>
+</html>
